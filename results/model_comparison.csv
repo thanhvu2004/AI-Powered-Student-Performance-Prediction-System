@@ -1,0 +1,7 @@
+scenario,model,accuracy,precision_macro,recall_macro,f1_macro,cv_f1_macro
+early,Baseline,0.584,0.195,0.333,0.246,
+early,Decision Tree,0.455,0.464,0.51,0.454,0.473
+early,Random Forest,0.565,0.531,0.566,0.539,0.516
+with_grades,Baseline,0.584,0.195,0.333,0.246,
+with_grades,Decision Tree,0.9,0.883,0.905,0.893,0.883
+with_grades,Random Forest,0.876,0.852,0.901,0.872,0.866

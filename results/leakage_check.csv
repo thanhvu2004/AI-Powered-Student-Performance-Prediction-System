@@ -1,0 +1,9 @@
+scenario,model,split,f1_macro_mean,f1_macro_std
+early,Decision Tree,random split,0.455,0.044
+early,Decision Tree,group split,0.444,0.038
+early,Random Forest,random split,0.532,0.041
+early,Random Forest,group split,0.508,0.024
+with_grades,Decision Tree,random split,0.858,0.017
+with_grades,Decision Tree,group split,0.853,0.013
+with_grades,Random Forest,random split,0.867,0.02
+with_grades,Random Forest,group split,0.87,0.018
