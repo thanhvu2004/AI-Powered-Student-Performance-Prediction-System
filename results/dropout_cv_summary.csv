@@ -1,0 +1,12 @@
+scenario,model,accuracy_mean,f1_macro_mean,dropout_recall_mean,dropout_precision_mean,accuracy_sd,f1_macro_sd,dropout_recall_sd,dropout_precision_sd
+enrollment,Baseline (most frequent),0.499,0.222,0.0,0.0,0.001,0.0,0.0,0.0
+enrollment,Decision Tree,0.544,0.514,0.561,0.627,0.036,0.014,0.06,0.043
+enrollment,Random Forest,0.605,0.563,0.592,0.639,0.015,0.018,0.028,0.031
+enrollment,Logistic Regression,0.583,0.55,0.527,0.652,0.019,0.019,0.04,0.03
+enrollment,Gradient Boosting,0.599,0.564,0.558,0.66,0.015,0.017,0.03,0.027
+first_semester,Baseline (most frequent),0.499,0.222,0.0,0.0,0.001,0.0,0.0,0.0
+first_semester,Rule: no 1st-sem units passed,0.611,0.418,0.401,0.794,0.011,0.013,0.032,0.033
+first_semester,Decision Tree,0.691,0.63,0.654,0.782,0.034,0.022,0.063,0.031
+first_semester,Random Forest,0.729,0.679,0.69,0.803,0.018,0.017,0.031,0.021
+first_semester,Logistic Regression,0.72,0.676,0.68,0.809,0.017,0.017,0.032,0.02
+first_semester,Gradient Boosting,0.723,0.681,0.675,0.818,0.019,0.019,0.03,0.02

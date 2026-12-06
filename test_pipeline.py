@@ -1,7 +1,10 @@
 import pandas as pd
+from sklearn.model_selection import StratifiedGroupKFold
 
+from models import GradeRule
 from predict import predict_student
-from preprocess import LABELS, SCENARIOS, clean_data, grade_to_category, load_data, prepare_data
+from preprocess import (LABELS, PARENT_EDUCATION, SCENARIOS, clean_data, features_for,
+                        get_data, grade_to_category, load_data, prepare_data)
 
 
 def test_data_loads():
@@ -25,12 +28,49 @@ def test_no_leakage_in_early_scenario():
     assert "G3" not in SCENARIOS["with_grades"]
 
 
-def test_split_is_stratified():
+def test_student_ids():
+    # ~382 students appear in both subject files -> about 662 distinct ids.
+    # The UCI matching key is approximate: a few different students share the
+    # same attributes and get one id. That only keeps them in the same fold
+    # (the safe direction), but it should stay rare.
+    df = clean_data(load_data())
+    assert 640 <= df["student_id"].nunique() <= 680, df["student_id"].nunique()
+    per_subject = df.groupby(["student_id", "subject"]).size()
+    assert (per_subject > 1).sum() <= 20
+
+
+def test_grouped_folds_keep_students_together():
+    X, y, groups = get_data("early")
+    cv = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=0)
+    for tr, te in cv.split(X, y, groups):
+        assert not set(groups.iloc[tr]) & set(groups.iloc[te])
+        # class shares stay roughly like the overall shares. Keeping whole
+        # students together means the stratification can't be exact, and
+        # older scikit-learn versions (e.g. 1.5) drift up to ~8 points.
+        share = y.iloc[te].value_counts(normalize=True)
+        overall = y.value_counts(normalize=True)
+        assert all(abs(share[c] - overall[c]) < 0.10 for c in LABELS)
+
+
+def test_holdout_split_is_grouped():
     X_tr, X_te, y_tr, y_te = prepare_data("early")
     assert len(X_tr) + len(X_te) == 1044
-    p_tr = y_tr.value_counts(normalize=True)
-    p_te = y_te.value_counts(normalize=True)
-    assert all(abs(p_tr[c] - p_te[c]) < 0.02 for c in LABELS)
+    df = clean_data(load_data())
+    assert not set(df.loc[X_tr.index, "student_id"]) & set(df.loc[X_te.index, "student_id"])
+
+
+def test_g2_rule():
+    X = pd.DataFrame({"G1": [12, 3, 16, 10], "G2": [9, 10, 15, 14]})
+    rule = GradeRule("G2").fit(X, pd.Series(LABELS))
+    assert list(rule.predict(X)) == ["Low", "Medium", "High", "Medium"]
+    mean_rule = GradeRule("mean").fit(X, pd.Series(LABELS))
+    assert list(mean_rule.predict(X)) == ["Medium", "Low", "High", "Medium"]
+
+
+def test_parent_education_can_be_removed():
+    feats = features_for("early", parent_education=False)
+    assert not set(PARENT_EDUCATION) & set(feats)
+    assert len(feats) == len(SCENARIOS["early"]) - 2
 
 
 def _student(**overrides):

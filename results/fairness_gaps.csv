@@ -1,0 +1,21 @@
+scenario,model,feature_set,attribute,low_recall_gap,false_alarm_rate_gap,f1_macro_gap
+early,Random Forest,all features,sex,0.02,0.005,0.009
+early,Random Forest,all features,school,0.032,0.003,0.033
+early,Random Forest,all features,address,0.004,0.04,0.025
+early,Random Forest,all features,parents' education,0.145,0.092,0.015
+early,Random Forest,all features,subject,0.11,0.302,0.117
+early,Random Forest,without parents' education,sex,0.096,0.017,0.03
+early,Random Forest,without parents' education,school,0.043,0.004,0.039
+early,Random Forest,without parents' education,address,0.045,0.048,0.002
+early,Random Forest,without parents' education,parents' education,0.081,0.05,0.001
+early,Random Forest,without parents' education,subject,0.11,0.273,0.107
+with_grades,Logistic Regression,all features,sex,0.065,0.011,0.005
+with_grades,Logistic Regression,all features,school,0.072,0.024,0.025
+with_grades,Logistic Regression,all features,address,0.034,0.016,0.007
+with_grades,Logistic Regression,all features,parents' education,0.037,0.043,0.021
+with_grades,Logistic Regression,all features,subject,0.145,0.044,0.016
+with_grades,Logistic Regression,without parents' education,sex,0.07,0.015,0.004
+with_grades,Logistic Regression,without parents' education,school,0.046,0.028,0.016
+with_grades,Logistic Regression,without parents' education,address,0.004,0.018,0.017
+with_grades,Logistic Regression,without parents' education,parents' education,0.018,0.05,0.015
+with_grades,Logistic Regression,without parents' education,subject,0.119,0.045,0.006

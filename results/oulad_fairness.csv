@@ -1,0 +1,49 @@
+scenario,model,attribute,group,n,actual_low_share,low_recall,false_alarm_rate
+start,Decision Tree,gender,male,16301.0,0.494,0.633,0.365
+start,Decision Tree,gender,female,13195.0,0.46,0.553,0.32
+start,Decision Tree,disability,no disability,26662.0,0.468,0.596,0.342
+start,Decision Tree,disability,declared disability,2834.0,0.574,0.621,0.373
+start,Decision Tree,deprivation,other,20225.0,0.438,0.589,0.339
+start,Decision Tree,deprivation,most deprived 30%,9271.0,0.567,0.614,0.358
+start,Random Forest,gender,male,16301.0,0.494,0.647,0.343
+start,Random Forest,gender,female,13195.0,0.46,0.56,0.295
+start,Random Forest,disability,no disability,26662.0,0.468,0.605,0.318
+start,Random Forest,disability,declared disability,2834.0,0.574,0.648,0.357
+start,Random Forest,deprivation,other,20225.0,0.438,0.6,0.313
+start,Random Forest,deprivation,most deprived 30%,9271.0,0.567,0.626,0.343
+start,Logistic Regression,gender,male,16301.0,0.494,0.654,0.351
+start,Logistic Regression,gender,female,13195.0,0.46,0.546,0.281
+start,Logistic Regression,disability,no disability,26662.0,0.468,0.602,0.315
+start,Logistic Regression,disability,declared disability,2834.0,0.574,0.645,0.36
+start,Logistic Regression,deprivation,other,20225.0,0.438,0.597,0.311
+start,Logistic Regression,deprivation,most deprived 30%,9271.0,0.567,0.624,0.34
+start,Gradient Boosting,gender,male,16301.0,0.494,0.633,0.333
+start,Gradient Boosting,gender,female,13195.0,0.46,0.553,0.284
+start,Gradient Boosting,disability,no disability,26662.0,0.468,0.595,0.307
+start,Gradient Boosting,disability,declared disability,2834.0,0.574,0.631,0.349
+start,Gradient Boosting,deprivation,other,20225.0,0.438,0.588,0.304
+start,Gradient Boosting,deprivation,most deprived 30%,9271.0,0.567,0.618,0.329
+day_60,Decision Tree,gender,male,14469.0,0.429,0.649,0.171
+day_60,Decision Tree,gender,female,11892.0,0.401,0.575,0.174
+day_60,Decision Tree,disability,no disability,23900.0,0.407,0.614,0.169
+day_60,Decision Tree,disability,declared disability,2461.0,0.51,0.638,0.213
+day_60,Decision Tree,deprivation,other,18283.0,0.378,0.603,0.167
+day_60,Decision Tree,deprivation,most deprived 30%,8078.0,0.503,0.64,0.19
+day_60,Random Forest,gender,male,14469.0,0.429,0.678,0.155
+day_60,Random Forest,gender,female,11892.0,0.401,0.598,0.162
+day_60,Random Forest,disability,no disability,23900.0,0.407,0.639,0.155
+day_60,Random Forest,disability,declared disability,2461.0,0.51,0.678,0.201
+day_60,Random Forest,deprivation,other,18283.0,0.378,0.63,0.151
+day_60,Random Forest,deprivation,most deprived 30%,8078.0,0.503,0.666,0.181
+day_60,Logistic Regression,gender,male,14469.0,0.429,0.686,0.181
+day_60,Logistic Regression,gender,female,11892.0,0.401,0.582,0.196
+day_60,Logistic Regression,disability,no disability,23900.0,0.407,0.636,0.184
+day_60,Logistic Regression,disability,declared disability,2461.0,0.51,0.677,0.237
+day_60,Logistic Regression,deprivation,other,18283.0,0.378,0.63,0.178
+day_60,Logistic Regression,deprivation,most deprived 30%,8078.0,0.503,0.66,0.215
+day_60,Gradient Boosting,gender,male,14469.0,0.429,0.689,0.169
+day_60,Gradient Boosting,gender,female,11892.0,0.401,0.6,0.171
+day_60,Gradient Boosting,disability,no disability,23900.0,0.407,0.646,0.167
+day_60,Gradient Boosting,disability,declared disability,2461.0,0.51,0.682,0.202
+day_60,Gradient Boosting,deprivation,other,18283.0,0.378,0.637,0.16
+day_60,Gradient Boosting,deprivation,most deprived 30%,8078.0,0.503,0.672,0.199

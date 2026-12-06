@@ -2,9 +2,13 @@ PASS  test_data_loads
 PASS  test_no_missing_values
 PASS  test_grade_bins
 PASS  test_no_leakage_in_early_scenario
-PASS  test_split_is_stratified
+PASS  test_student_ids
+PASS  test_grouped_folds_keep_students_together
+PASS  test_holdout_split_is_grouped
+PASS  test_g2_rule
+PASS  test_parent_education_can_be_removed
 PASS  test_prediction_output_is_valid
 PASS  test_missing_feature_raises
 PASS  test_grades_drive_with_grades_model
 
-All 8 tests passed.
+All 12 tests passed.

@@ -1,0 +1,19 @@
+scenario,best_model,compared_with,mean_f1_difference,sd,folds_best_wins,folds_total
+early,Random Forest,Baseline (most frequent),0.253,0.034,25,25
+early,Random Forest,Decision Tree,0.056,0.05,20,25
+early,Random Forest,Gradient Boosting,0.021,0.048,14,25
+early,Random Forest,Logistic Regression,0.031,0.033,22,25
+with_grades,Random Forest,Baseline (most frequent),0.624,0.026,25,25
+with_grades,Random Forest,Decision Tree,0.007,0.022,14,25
+with_grades,Random Forest,Gradient Boosting,0.016,0.02,20,25
+with_grades,Random Forest,Logistic Regression,0.007,0.022,15,25
+with_grades,Random Forest,Rule: G2 band,0.013,0.024,16,25
+with_grades,Random Forest,"Rule: mean of G1, G2",0.081,0.033,25,25
+early,Decision Tree (all features),Decision Tree (without parents' education),-0.009,0.042,10,25
+early,Random Forest (all features),Random Forest (without parents' education),0.01,0.03,14,25
+early,Logistic Regression (all features),Logistic Regression (without parents' education),0.005,0.027,16,25
+early,Gradient Boosting (all features),Gradient Boosting (without parents' education),0.012,0.036,15,25
+with_grades,Decision Tree (all features),Decision Tree (without parents' education),-0.003,0.017,6,25
+with_grades,Random Forest (all features),Random Forest (without parents' education),-0.001,0.019,13,25
+with_grades,Logistic Regression (all features),Logistic Regression (without parents' education),-0.001,0.011,11,25
+with_grades,Gradient Boosting (all features),Gradient Boosting (without parents' education),-0.0,0.015,11,25

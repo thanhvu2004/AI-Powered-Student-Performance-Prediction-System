@@ -1,3 +1,16 @@
+"""Train the final model for each scenario and save it for predict.py.
+
+The choice of model comes from evaluate.py (repeated grouped cross-validation,
+results/cv_summary.csv): for each scenario we take the learned model with the
+highest mean macro F1. Its hyperparameters are then tuned once more with
+grouped 5-fold cross-validation on all 1,044 rows, and the model is refit on
+all rows. The scores to report are the cross-validation ones from
+evaluate.py, not a score on data the model was trained on.
+
+Run after evaluate.py:  python train.py
+"""
+import os
+os.environ.setdefault("LOKY_MAX_CPU_COUNT", str(os.cpu_count() or 1))  # avoids a joblib warning on Windows
 from pathlib import Path
 
 import joblib
@@ -5,131 +18,72 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
-from sklearn.dummy import DummyClassifier
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import (
-    ConfusionMatrixDisplay, accuracy_score, classification_report,
-    f1_score, precision_score, recall_score,
-)
-from sklearn.model_selection import GridSearchCV, StratifiedKFold
-from sklearn.pipeline import Pipeline
-from sklearn.tree import DecisionTreeClassifier
+from sklearn.inspection import permutation_importance
+from sklearn.model_selection import GridSearchCV, StratifiedGroupKFold
 
-from preprocess import LABELS, RANDOM_STATE, SCENARIOS, build_preprocessor, prepare_data
+from models import candidates, select_model
+from preprocess import LABELS, RANDOM_STATE, SCENARIOS, USE_PARENT_EDUCATION, features_for, get_data
 
 ROOT = Path(__file__).parent
 RESULTS = ROOT / "results"
 MODELS = ROOT / "models"
-RESULTS.mkdir(exist_ok=True)
 MODELS.mkdir(exist_ok=True)
 
-CV = StratifiedKFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)
+FEATURE_SET = "all features" if USE_PARENT_EDUCATION else "without parents' education"
 
 
-def make_models(features):
-    pre = build_preprocessor(features)
-    return {
-        "Baseline": (
-            Pipeline([("pre", pre), ("clf", DummyClassifier(strategy="most_frequent"))]),
-            None,
-        ),
-        "Decision Tree": (
-            Pipeline([("pre", pre), ("clf", DecisionTreeClassifier(random_state=RANDOM_STATE))]),
-            {
-                "clf__max_depth": [3, 4, 5, 6, 8, None],
-                "clf__min_samples_leaf": [1, 5, 10, 20],
-                "clf__class_weight": [None, "balanced"],
-            },
-        ),
-        "Random Forest": (
-            Pipeline([("pre", pre), ("clf", RandomForestClassifier(random_state=RANDOM_STATE, n_jobs=-1))]),
-            {
-                "clf__n_estimators": [200, 400],
-                "clf__max_depth": [5, 10, None],
-                "clf__min_samples_leaf": [1, 3, 5],
-                "clf__class_weight": [None, "balanced"],
-            },
-        ),
-    }
+def choose_model(summary, scenario):
+    name = select_model(summary, scenario, FEATURE_SET)
+    d = summary[(summary["scenario"] == scenario) & (summary["feature_set"] == FEATURE_SET)]
+    return d[d["model"] == name].iloc[0]
 
 
-def evaluate(name, scenario, model, X_test, y_test, report_file):
-    y_pred = model.predict(X_test)
-    row = {
-        "scenario": scenario,
-        "model": name,
-        "accuracy": accuracy_score(y_test, y_pred),
-        "precision_macro": precision_score(y_test, y_pred, average="macro", zero_division=0),
-        "recall_macro": recall_score(y_test, y_pred, average="macro", zero_division=0),
-        "f1_macro": f1_score(y_test, y_pred, average="macro", zero_division=0),
-    }
-    report_file.write(f"\n=== {scenario} | {name} ===\n")
-    report_file.write(classification_report(y_test, y_pred, labels=LABELS, zero_division=0))
-
-    fig, ax = plt.subplots(figsize=(4.5, 4))
-    ConfusionMatrixDisplay.from_predictions(
-        y_test, y_pred, labels=LABELS, cmap="Blues", colorbar=False, ax=ax
-    )
-    ax.set_title(f"{name} ({scenario})")
-    fig.tight_layout()
-    fig.savefig(RESULTS / f"confusion_{scenario}_{name.lower().replace(' ', '_')}.png", dpi=150)
-    plt.close(fig)
-    return row
-
-
-def plot_feature_importance(pipeline, scenario, top=12):
-    clf = pipeline.named_steps["clf"]
-    if not hasattr(clf, "feature_importances_"):
-        return
-    names = pipeline.named_steps["pre"].get_feature_names_out()
-    imp = pd.Series(clf.feature_importances_, index=names).sort_values().tail(top)
+def plot_importance(model, X, y, scenario, name, top=12):
+    """Permutation importance: how much macro F1 drops when one feature is shuffled.
+    Works for every model type. Computed on the training rows, so it shows
+    what the model relies on, not how well it generalises."""
+    r = permutation_importance(model, X, y, scoring="f1_macro", n_repeats=10,
+                               random_state=RANDOM_STATE, n_jobs=-1)
+    imp = pd.Series(r.importances_mean, index=X.columns).sort_values().tail(top)
     fig, ax = plt.subplots(figsize=(6, 4.5))
     imp.plot.barh(ax=ax, color="#3b6ea5")
-    ax.set_title(f"Top feature importances ({scenario})")
-    ax.set_xlabel("Importance")
+    ax.set_title(f"What the {name} relies on ({scenario})")
+    ax.set_xlabel("Drop in macro F1 when the feature is shuffled")
     fig.tight_layout()
     fig.savefig(RESULTS / f"feature_importance_{scenario}.png", dpi=150)
     plt.close(fig)
+    return imp.sort_values(ascending=False)
 
 
 def main():
-    rows = []
-    with open(RESULTS / "classification_reports.txt", "w") as report:
-        for scenario, features in SCENARIOS.items():
-            X_train, X_test, y_train, y_test = prepare_data(scenario)
-            print(f"\n##### Scenario: {scenario}  (train={len(X_train)}, test={len(X_test)})")
-            fitted, cv_scores = {}, {}
-            for name, (pipe, grid) in make_models(features).items():
-                if grid is None:
-                    model = pipe.fit(X_train, y_train)
-                    cv_note = ""
-                else:
-                    search = GridSearchCV(pipe, grid, cv=CV, scoring="f1_macro", n_jobs=-1)
-                    search.fit(X_train, y_train)
-                    model = search.best_estimator_
-                    cv_scores[name] = search.best_score_
-                    cv_note = f"  CV F1={search.best_score_:.3f}  best={search.best_params_}"
-                    report.write(f"\n[{scenario} | {name}] best params: {search.best_params_}\n")
-                fitted[name] = model
-                row = evaluate(name, scenario, model, X_test, y_test, report)
-                row["cv_f1_macro"] = cv_scores.get(name)
-                rows.append(row)
-                print(f"{name:14s} acc={row['accuracy']:.3f}  F1={row['f1_macro']:.3f}{cv_note}")
+    summary_file = RESULTS / "cv_summary.csv"
+    if not summary_file.exists():
+        raise SystemExit("results/cv_summary.csv not found - run `python evaluate.py` first.")
+    summary = pd.read_csv(summary_file)
 
-            # Select the final model by cross-validation F1 (training data only),
-            # so the test set stays an unbiased estimate.
-            best_name = max(cv_scores, key=cv_scores.get)
-            joblib.dump(
-                {"model": fitted[best_name], "features": features, "labels": LABELS,
-                 "model_name": best_name, "scenario": scenario},
-                MODELS / f"{scenario}_model.joblib",
-            )
-            plot_feature_importance(fitted["Random Forest"], scenario)
-            print(f"-> saved {best_name} as models/{scenario}_model.joblib")
+    for scenario in SCENARIOS:
+        row = choose_model(summary, scenario)
+        name = row["model"]
+        X, y, groups = get_data(scenario, parent_education=USE_PARENT_EDUCATION)
+        feats = features_for(scenario, USE_PARENT_EDUCATION)
+        pipe, grid = candidates(scenario, feats)[name]
+        cv = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)
+        search = GridSearchCV(pipe, grid, cv=cv, scoring="f1_macro", n_jobs=-1)
+        search.fit(X, y, groups=groups)
+        model = search.best_estimator_          # refit on all rows
 
-    table = pd.DataFrame(rows).round(3)
-    table.to_csv(RESULTS / "model_comparison.csv", index=False)
-    print("\n", table.to_string(index=False))
+        joblib.dump(
+            {"model": model, "features": feats, "labels": LABELS, "model_name": name,
+             "scenario": scenario, "best_params": search.best_params_,
+             "cv_f1_macro": f"{row['f1_macro_mean']:.3f} ± {row['f1_macro_sd']:.3f}"},
+            MODELS / f"{scenario}_model.joblib",
+        )
+        top = plot_importance(model, X, y, scenario, name)
+        print(f"\n##### {scenario}: {name} ({FEATURE_SET})")
+        print(f"cross-validated macro F1 (evaluate.py): {row['f1_macro_mean']:.3f} ± {row['f1_macro_sd']:.3f}")
+        print(f"best params on all rows: {search.best_params_}")
+        print(f"most relied-on features: {', '.join(top.index[:6])}")
+        print(f"-> saved models/{scenario}_model.joblib")
 
 
 if __name__ == "__main__":

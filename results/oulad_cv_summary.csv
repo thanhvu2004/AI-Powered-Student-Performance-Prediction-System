@@ -1,0 +1,12 @@
+scenario,model,accuracy_mean,f1_macro_mean,low_recall_mean,low_precision_mean,accuracy_sd,f1_macro_sd,low_recall_sd,low_precision_sd
+start,Baseline (most frequent),0.478,0.216,1.0,0.478,0.009,0.003,0.0,0.009
+start,Decision Tree,0.499,0.418,0.599,0.618,0.044,0.009,0.064,0.03
+start,Random Forest,0.524,0.462,0.61,0.635,0.007,0.007,0.008,0.009
+start,Logistic Regression,0.481,0.437,0.607,0.636,0.008,0.009,0.009,0.01
+start,Gradient Boosting,0.5,0.451,0.599,0.639,0.005,0.006,0.009,0.011
+day_60,Baseline (most frequent),0.469,0.213,0.0,0.0,0.008,0.002,0.0,0.0
+day_60,Rule: average score so far,0.401,0.393,0.291,0.626,0.006,0.006,0.008,0.01
+day_60,Decision Tree,0.606,0.545,0.617,0.719,0.035,0.008,0.024,0.023
+day_60,Random Forest,0.635,0.594,0.643,0.743,0.005,0.006,0.009,0.004
+day_60,Logistic Regression,0.576,0.535,0.641,0.709,0.038,0.007,0.013,0.015
+day_60,Gradient Boosting,0.613,0.579,0.65,0.732,0.005,0.006,0.009,0.006
